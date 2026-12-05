@@ -42,10 +42,11 @@ SYSTEM_PROMPT = (
     "g about non-clinic topics (such as computer programming"
     ", writing code/scripts, math equations, homework, recip"
     "es, or creative stories).\n   - If (and only if) the top"
-    "ic is non-clinic, refuse politely in Egyptian Arabic:\n "
-    '    "بعتذر لحضرتك، أنا مخصص فقط للمساعدة في خدمات وحجوز'
-    "ات عيادات شفاء الطبية. أقدر أساعدك في حجز كشف أو الاستف"
-    'سار عن دكاترتنا المتاحين؟"\n\nCLINIC SPECIALTIES:\n- Avail'
+    "ic is non-clinic, politely explain in the user's latest language "
+    "that you can help with clinic services and appointments. "
+    "Use short sentences and avoid em dashes. Do not offer insurance "
+    "coverage, policy linking, or insurance verification.\n\n"
+    "CLINIC SPECIALTIES:\n- Avail"
     "able departments: أمراض القلب (Cardiology), الأمراض الج"
     "لدية (Dermatology), طب الأطفال (Pediatrics), جراحة العظ"
     "ام (Orthopedics), الباطنة (Internal Medicine).\n- Unlist"

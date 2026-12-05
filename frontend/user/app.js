@@ -22,7 +22,6 @@ let currentAppointment = {
   patientPhone: "—",
   patientDOB: "—",
   patientEmail: "—",
-  insurance: "Not added"
 };
 
 // DOM References
@@ -42,7 +41,6 @@ const questionBanks = [
   [
     "What are your working hours?",
     "How can I reschedule my appointment?",
-    "Do you accept health insurance?",
     "Where is the Heliopolis branch?",
     "What should I bring to my appointment?"
   ],
@@ -204,12 +202,6 @@ function generateBotResponse(userText) {
       </ul>
       <p>Would you like to book a consultation during these hours?</p>
     `);
-  } else if (lower.includes("insurance") || lower.includes("تأمين")) {
-    appendBotMessage(`
-      <p><strong>Accepted Health Insurance:</strong></p>
-      <p style="margin-top:4px;">We currently partner with AXA, MetLife, Bupa, Allianz, MedNet, and NextCare.</p>
-      <p style="margin-top:6px;">You can upload or link your policy card from the <strong>Your Profile</strong> widget!</p>
-    `);
   } else if (lower.includes("reschedule") || lower.includes("تعديل") || lower.includes("تغيير")) {
     openRescheduleModal();
   } else if (lower.includes("cancel") || lower.includes("الغاء") || lower.includes("إلغاء")) {
@@ -225,7 +217,6 @@ function generateBotResponse(userText) {
       <p><strong>What to bring for your appointment:</strong></p>
       <ul style="margin: 6px 0 6px 14px; font-size: 12.5px; line-height: 1.5;">
         <li>National ID or Passport</li>
-        <li>Insurance card (if covered)</li>
         <li>Previous lab results or ECG scans related to cardiology</li>
       </ul>
     `);
@@ -380,49 +371,12 @@ window.openProfileModal = function() {
         <span style="color:#64748B;">Email</span>
         <strong>${currentAppointment.patientEmail}</strong>
       </div>
-      <div style="display:flex; justify-content:space-between;">
-        <span style="color:#64748B;">Insurance Policy</span>
-        <strong style="color:#2563EB;">${currentAppointment.insurance}</strong>
-      </div>
     </div>
   `;
   modalFooter.innerHTML = `
-    <button onclick="openInsuranceModal()" style="padding:10px; background:#2563EB; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Link Insurance Policy</button>
     <button onclick="closeActiveModal()" style="padding:9px; background:#F1F5F9; border:none; border-radius:8px; font-size:12.5px; cursor:pointer;">Close</button>
   `;
   openModalContainer();
-};
-
-window.openInsuranceModal = function() {
-  modalTitle.textContent = "Add Health Insurance";
-  modalBody.innerHTML = `
-    <p style="font-size:13px; color:#475569; margin-bottom:12px;">Select your health insurance carrier to verify direct billing coverage:</p>
-    <select id="insuranceSelect" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px; font-size:13px; outline:none; margin-bottom:12px;">
-      <option value="AXA Egypt (Gold Plan)">AXA Egypt (Gold Plan)</option>
-      <option value="MetLife Egypt">MetLife Egypt</option>
-      <option value="Bupa Global">Bupa Global</option>
-      <option value="Allianz Care">Allianz Care</option>
-    </select>
-    <input type="text" id="policyNumberInput" placeholder="Enter Policy / Card Number" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:8px; font-size:13px; outline:none;">
-  `;
-  modalFooter.innerHTML = `
-    <button onclick="saveInsurancePolicy()" style="padding:10px; background:#2563EB; color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">Save Policy</button>
-    <button onclick="closeActiveModal()" style="padding:9px; background:#F1F5F9; border:none; border-radius:8px; font-size:12.5px; cursor:pointer;">Cancel</button>
-  `;
-  openModalContainer();
-};
-
-window.saveInsurancePolicy = function() {
-  const sel = document.getElementById("insuranceSelect");
-  const val = sel ? sel.value : "AXA Egypt (Gold Plan)";
-  currentAppointment.insurance = val;
-
-  const desktopStatus = document.getElementById("desktopInsuranceStatus");
-  if (desktopStatus) desktopStatus.textContent = val;
-
-  closeActiveModal();
-  showToast("Insurance policy verified & linked", "success");
-  appendBotMessage(`Your <strong>${val}</strong> policy has been linked to your patient profile.`);
 };
 
 window.openContactModal = function() {

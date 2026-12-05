@@ -1513,3 +1513,20 @@ input[type=date].form-input-text{min-width:0;direction:ltr}
 .auth-is-loading {cursor:wait;opacity:.8;}
 .auth-is-loading::before {content:'';display:inline-block;width:16px;height:16px;border:2px solid #ffffff66;border-top-color:white;border-radius:50%;margin-inline-end:10px;animation:auth-loading-spin .8s linear infinite;}
 @keyframes auth-loading-spin {to {transform:rotate(360deg);}}
+
+/* Reserve a separate, tappable calendar control beside the native date. */
+.portal-date-field { gap: 8px; min-inline-size: 0; }
+.portal-date-field .portal-date-trigger {
+  position: static;
+  flex: 0 0 44px;
+  min-height: 44px;
+  border: 1px solid var(--border-input);
+  border-radius: 9px;
+}
+.portal-date-field #signupDobInput {
+  flex: 1;
+  box-sizing: border-box;
+  padding: 0 10px;
+  min-inline-size: 0;
+  min-block-size: 44px;
+}

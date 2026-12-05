@@ -2679,3 +2679,37 @@ html[dir="rtl"] .toast-stack {
   border-radius: 50%;
   background: #2563EB;
 }
+
+/* Keep portal controls inside their cards at narrow viewport widths. */
+.appt-left-col, .appt-left-info, .appt-doc-info, .appt-right-col,
+.filter-item-col, .filter-select, .filter-date-input { min-inline-size: 0; }
+.appt-doc-info, .appt-meta-row, .doctor-meta-sub { overflow-wrap: anywhere; }
+.appt-meta-row, .doctor-meta-sub, .appt-btn-actions { flex-wrap: wrap; }
+.appt-meta-row svg, .doctor-meta-sub svg { flex-shrink: 0; }
+.appt-btn-actions button { min-inline-size: 0; white-space: normal; }
+.appointments-filter-bar > *, .filter-date-input { max-inline-size: 100%; }
+.filter-date-input { box-sizing: border-box; min-block-size: 44px; }
+
+@media (max-width: 600px) {
+  .appt-left-col, .appt-left-info { width: 100%; gap: 10px; }
+  .appt-right-col { flex-wrap: wrap; justify-content: flex-start; gap: 8px; }
+  .appt-btn-actions { width: 100%; }
+  .appt-btn-actions button { flex: 1 1 100px; min-block-size: 44px; }
+  .appt-meta-row, .doctor-meta-sub { gap: 6px 12px; }
+  .appointments-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  .appointments-filter-bar .filter-select,
+  .appointments-filter-bar .filter-date-input { width: 100%; min-width: 0; }
+  .filter-reset-btn { min-block-size: 44px; }
+  .filter-tabs-row { gap: 8px; flex-wrap: wrap; }
+}
+@media (max-width: 360px) {
+  .appointments-filter-bar { grid-template-columns: minmax(0, 1fr); }
+  .appt-left-col .appt-doc-avatar, .appt-left-info .doctor-avatar-round {
+    width: 34px;
+    height: 34px;
+  }
+}

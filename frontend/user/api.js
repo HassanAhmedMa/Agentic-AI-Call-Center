@@ -225,31 +225,14 @@
         if (cached && Array.isArray(cached)) return cached;
       }
 
-      let list = [];
-      // 1. Try patient's own DB appointments via portal session
-      try {
-        const res = await request('/portal/appointments');
-        if (Array.isArray(res.appointments)) {
-          list = res.appointments;
-          PatientCache.set(cacheKey, list, 120000); // 2 minutes TTL
-          return list;
-        }
-      } catch (_) {}
+      const res = await request('/portal/appointments', {cache:'no-store'});
+      if (!Array.isArray(res.appointments)) throw new Error('Invalid appointments response');
+      PatientCache.set(cacheKey, res.appointments, 120000);
+      return res.appointments;
+    },
 
-      // 2. Try admin appointments endpoint if configured
-      try {
-        const res = await request('/appointments');
-        const adminList = Array.isArray(res.appointments) ? res.appointments : (Array.isArray(res) ? res : []);
-        if (adminList.length > 0) {
-          list = adminList;
-          PatientCache.set(cacheKey, list, 120000); // 2 minutes TTL
-          return list;
-        }
-      } catch (_) {}
-
-      // If user has no appointments in DB, return empty array
-      PatientCache.set(cacheKey, [], 120000);
-      return [];
+    invalidateAppointments() {
+      PatientCache.invalidate(`appt_${PatientCache.getPatientId()}`);
     },
 
     async bookAppointment(payload) {

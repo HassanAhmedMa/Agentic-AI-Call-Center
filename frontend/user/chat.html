@@ -105,7 +105,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=5.0">
+  <link rel="stylesheet" href="styles.css?v=5.1">
 <style>
 .bot-widget-container {margin-top:14px;}
 .chat-slot-day {font-weight:700;color:#273452;padding:14px 0 8px;border-top:1px solid #e6eaf4;margin-top:16px;}
@@ -138,6 +138,33 @@
 .chat-doctor-suggestions {margin-top:12px;padding-top:12px;border-top:1px solid #eeeaf7;font-size:13px;color:#766b8b;line-height:1.5;}
 @media(prefers-reduced-motion:reduce){.chat-typing-dots::before{animation:none;}}
 .voice-call-overlay {display:none;}
+#view-ai-chat .chat-input-toolbar {
+  align-items: flex-end;
+}
+#chatTextInput {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 44px;
+  max-height: min(160px, 30dvh);
+  border-radius: 18px;
+  padding: 11px 14px;
+  font: inherit;
+  line-height: 20px;
+  resize: none;
+  overflow-y: hidden;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: #a3b1c8 transparent;
+}
+#chatTextInput::-webkit-scrollbar { width: 6px; }
+#chatTextInput::-webkit-scrollbar-track { background: transparent; }
+#chatTextInput::-webkit-scrollbar-thumb {
+  background: #a3b1c8;
+  border-radius: 8px;
+}
+#chatTextInput::-webkit-scrollbar-button { display: none; }
+#chatSendBtn { margin-block-end: 2px; }
+.chat-retry-btn { margin-top:10px; padding:8px 12px; border:1px solid var(--border-light); border-radius:10px; background:#f8fafc; color:var(--primary); font:inherit; cursor:pointer; }
 </style></head>
 <body class="chat-page">
 
@@ -422,13 +449,8 @@
 
         <!-- Chat Input Bar -->
         <footer class="chat-input-toolbar" data-ctrl="chat-input-bar">
-          <button class="icon-attach-btn" title="Attach file" onclick="alert('File attachment is simulated.')">
-            <svg height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-            </svg>
-          </button>
           
-          <input type="text" id="chatTextInput" placeholder="Type your message..." data-i18n-placeholder="chat_input_placeholder">
+          <textarea id="chatTextInput" rows="1" dir="auto" aria-label="Message" placeholder="Type your message..." data-i18n-placeholder="chat_input_placeholder"></textarea>
 
           <button class="send-message-btn" id="chatSendBtn" onclick="sendChatMessage()" title="Send">
             <svg height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3">
@@ -524,8 +546,8 @@
   <script src="common.js?v=4.5"></script>
   <script src="portal-api.js?v=4.5"></script>
   <script src="portal-session.js?v=4.5"></script>
-  <script src="api.js?v=4.5"></script>
+  <script src="api.js?v=4.6"></script>
   <script src="chat-stream.js?v=1"></script>
-  <script src="chat.js?v=6.6"></script>
+  <script src="chat.js?v=6.10"></script>
 </body>
 </html>

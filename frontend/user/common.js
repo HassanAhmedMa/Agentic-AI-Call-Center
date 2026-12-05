@@ -100,14 +100,13 @@
       support_hotline_title: "Clinic Hotline",
       support_email_title: "Email Support",
       clinic_info_title: "Clinic Information & Branches",
-      clinic_info_sub: "Branch locations, working hours, specialized medical services, and insurance coverage.",
+      clinic_info_sub: "Branch locations, working hours, and specialized medical services.",
       branch_heliopolis_title: "Heliopolis Branch (Main Clinic)",
       branch_nasr_title: "Nasr City Branch",
       branch_hours_title: "Operating Hours",
       branch_hours_desc: "Saturday - Thursday: 8:00 AM - 11:00 PM | Friday: 1:00 PM - 10:00 PM (Emergency 24/7)",
       branch_phone_title: "Direct Phone",
       facilities_heading: "Specialized Medical Departments",
-      insurance_heading: "Accepted Insurance Networks"
     },
     ar: {
       brand_name: "عيادات شفاء",
@@ -199,14 +198,13 @@
       support_hotline_title: "الخط الساخن للعيادات",
       support_email_title: "الدعم عبر البريد الإلكتروني",
       clinic_info_title: "معلومات العيادات وفروعنا",
-      clinic_info_sub: "عناوين الفروع، مواعيد العمل، العيادات التخصصية، وشبكة التأمين الطبي المعتمدة.",
+      clinic_info_sub: "عناوين الفروع، مواعيد العمل، والعيادات التخصصية.",
       branch_heliopolis_title: "فرع مصر الجديدة (المركز الرئيسي)",
       branch_nasr_title: "فرع مدينة نصر",
       branch_hours_title: "مواعيد العمل",
       branch_hours_desc: "السبت - الخميس: ٨:٠٠ ص - ١١:٠٠ م | الجمعة: ١:٠٠ م - ١٠:٠٠ م (طوارئ ٢٤ ساعة)",
       branch_phone_title: "التليفون المباشر",
       facilities_heading: "الأقسام والعيادات التخصصية",
-      insurance_heading: "شركات وشبكات التأمين الطبي"
     }
   };
 

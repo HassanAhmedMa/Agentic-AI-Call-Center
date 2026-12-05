@@ -173,6 +173,7 @@
     const input = document.getElementById('chatTextInput');
     if (input) {
       input.value = '';
+      resizeComposer(input);
       input.focus();
     }
     if (typeof showToast === 'function') {
@@ -450,7 +451,7 @@
       </div>
       <div class="msg-balloon-wrapper">
         <div class="balloon-card bot-balloon">
-          <div class="bot-text-content">${escapeHtml(text).replace(/\n/g, '<br>')}</div>
+          <div class="bot-text-content">${escapeHtml(text.replace(/[—–]/g, ', ')).replace(/\n/g, '<br>')}</div>
           <div class="bot-widget-container"></div>
         </div>
         <div class="msg-timestamp">${timeStr}</div>
@@ -501,36 +502,43 @@
     if (chatSending) return;
     const input = document.getElementById('chatTextInput');
     if (!input) return;
-    const text = input.value.trim();
+    const text = options.retry?.content ?? input.value.trim();
     if (!text) return;
 
-    appendChatUserMessage(text);
-    input.value = '';
-    conversationHistory.push({ role: 'user', content: text });
-
-    // Auto-titling & message saving for active thread
     const activeThread = getActiveThread();
-    if (!activeThread.messages || activeThread.messages.length === 0 || activeThread.title === 'محادثة جديدة' || activeThread.title === 'New Conversation') {
-      const clean = text.replace(/[\r\n]+/g, ' ').trim();
-      activeThread.title = clean.length > 30 ? clean.substring(0, 30) + '...' : clean;
-    }
-    const userMsgTimestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    activeThread.messages.push({ role: 'user', content: text, timestamp: userMsgTimestamp });
-    activeThread.updatedAt = Date.now();
+    if (options.retry && (activeThread.id !== options.threadId ||
+        activeThread.messages.at(-1)?.id !== options.retry.id)) return;
+    const message = options.retry || {id: crypto.randomUUID(), role:'user', content:text,
+      timestamp:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})};
+    if (!options.retry) {
+      appendChatUserMessage(text);
+      input.value = '';
+      resizeComposer(input);
+      conversationHistory.push({ role: 'user', content: text });
 
-    const threadsData = getThreadsData();
-    const tIdx = threadsData.threads.findIndex(t => t.id === activeThread.id);
-    if (tIdx !== -1) {
-      threadsData.threads.splice(tIdx, 1);
-      threadsData.threads.unshift(activeThread);
-      saveThreadsData(threadsData);
-      renderThreadsList();
-    }
+      // Auto-titling & message saving for active thread
+      if (!activeThread.messages || activeThread.messages.length === 0 || activeThread.title === 'محادثة جديدة' || activeThread.title === 'New Conversation') {
+        const clean = text.replace(/[\r\n]+/g, ' ').trim();
+        activeThread.title = clean.length > 30 ? clean.substring(0, 30) + '...' : clean;
+      }
+      activeThread.messages.push(message);
+      activeThread.updatedAt = Date.now();
 
+      const threadsData = getThreadsData();
+      const tIdx = threadsData.threads.findIndex(t => t.id === activeThread.id);
+      if (tIdx !== -1) {
+        threadsData.threads.splice(tIdx, 1);
+        threadsData.threads.unshift(activeThread);
+        saveThreadsData(threadsData);
+        renderThreadsList();
+      }
+
+    }
+    options.failedRow?.remove();
     const botSlots = createStreamingBotRow();
     if (!botSlots) return;
 
-    const lang = (window.getCurrentLang && window.getCurrentLang() === 'ar') ? 'ar' : 'en';
+    const lang = [...text].some(char => /\p{Script=Arabic}/u.test(char) && /\p{Letter}/u.test(char)) ? 'ar' : /[a-z]/i.test(text) ? 'en' : (window.getCurrentLang?.() || 'en');
     const rawBase = (typeof getApiBaseUrl === 'function' ? getApiBaseUrl() : '');
     const cleanBase = rawBase ? rawBase.replace(/\/+$/, '') : '';
     const chatUrl = cleanBase.endsWith('/api/v1') ? `${cleanBase}/portal/chat/message` : `${cleanBase}/api/v1/portal/chat/message`;
@@ -541,6 +549,25 @@
     let fullAssistantText = '';
     let lastWidgetData = null;
     const widgets = [];
+
+    let canRetry = false;
+    let actionSaved = false;
+    function offerRetry() {
+      if (actionSaved || options.confirmationId) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chat-retry-btn';
+      button.textContent = lang === 'ar' ? 'إعادة الإرسال' : 'Retry message';
+      button.addEventListener('click', () => {
+        if (chatSending) return;
+        if (getActiveThread().messages.at(-1)?.id !== message.id) {
+          button.disabled = true;
+          return;
+        }
+        sendChatMessage({...options, retry:message, threadId:activeThread.id, failedRow:botSlots.row});
+      });
+      botSlots.widgetContainer.appendChild(button);
+    }
 
     try {
       const response = await fetch(chatUrl, {
@@ -570,6 +597,7 @@
         return;
       }
       if (!response.ok) {
+        canRetry = response.status >= 500 || response.status === 429;
         const failure = await response.json().catch(() => ({}));
         botSlots.textContent.textContent = failure.error?.message || (lang === 'ar' ? 'تعذر إكمال الطلب. حاول مرة أخرى.' : 'The request failed. Please retry.');
         return;
@@ -580,6 +608,10 @@
       let streamFailed = false;
       const feed = window.ClinicChatStream.createParser((eventType, data) => {
         if (eventType === 'widget') widgets.push(data);
+        if (eventType === 'widget' && data.type === 'appointment_success') {
+          actionSaved = true;
+          window.UserApi?.invalidateAppointments();
+        }
         if (eventType === 'status') {
           if (!fullAssistantText) botSlots.textContent.innerHTML = '<span class="chat-typing-dots">' + (lang === 'ar' ? 'نتحقق من المعلومات المباشرة…' : 'Checking live availability…') + '</span>';
         } else if (eventType === 'widget' && data.type === 'doctor_recommendations') {
@@ -607,7 +639,7 @@
         } else if (eventType === 'token') {
           const chunk = data.text ?? data.token ?? '';
           fullAssistantText += chunk;
-          botSlots.textContent.innerHTML = escapeHtml(fullAssistantText).replace(/\n/g, '<br>');
+          botSlots.textContent.innerHTML = escapeHtml(fullAssistantText.replace(/[—–]/g, ', ')).replace(/\n/g, '<br>');
           scrollToBottom(true);
         } else if (eventType === 'widget' && data.type === 'appointment_cards') {
           for (const appointment of data.appointments || []) {
@@ -649,12 +681,13 @@
         feed(decoder.decode(value, {stream: true}));
       }
       feed(decoder.decode());
-      if (!fullAssistantText && !streamFailed) {
+      canRetry = streamFailed || !fullAssistantText;
+      if (!fullAssistantText && !streamFailed && !actionSaved) {
         botSlots.textContent.textContent = lang === 'ar'
           ? 'لم يصل رد من المساعد. حاول مرة أخرى.' : 'No response received. Please retry.';
       }
 
-      if (fullAssistantText) {
+      if (fullAssistantText && (!streamFailed || actionSaved)) {
         conversationHistory.push({ role: 'assistant', content: fullAssistantText });
         const currentThread = getActiveThread();
         currentThread.messages.push({
@@ -675,10 +708,12 @@
 
     } catch (err) {
       console.error('[Chat AI Stream Error]:', err);
-      botSlots.textContent.innerHTML = `<span style="color:#DC2626;">تعذر الاتصال بالمساعد الذكي حالياً.</span>`;
+      botSlots.textContent.textContent = lang === 'ar'
+        ? 'تعذر الاتصال بالمساعد حالياً.' : 'Could not reach the assistant. Please try again.';
     } finally {
       clearTimeout(deadline);
       chatSending = false;
+      if (canRetry) offerRetry();
       scrollToBottom(true);
     }
   };
@@ -865,6 +900,7 @@
                     failure.status = response.status;
                     throw failure;
                   }
+                  window.UserApi?.invalidateAppointments();
                   status.textContent = isAr ? 'تم حفظ الموعد بنجاح.' : 'Appointment saved successfully.';
                   status.className = 'chat-booking-status is-success';
                   summary.textContent.textContent = (isAr ? 'تم الحجز بنجاح. رقم الموعد: ' : 'Booking saved. Appointment ID: ') + result.appointment.id;
@@ -1078,6 +1114,14 @@
     }
   }
 
+  function resizeComposer(input) {
+    input.style.height = 'auto';
+    input.style.overflowY = 'hidden';
+    const borderHeight = input.offsetHeight - input.clientHeight;
+    input.style.height = (input.scrollHeight + borderHeight) + 'px';
+    if (input.scrollHeight > input.clientHeight) input.style.overflowY = 'auto';
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initChatFeatureAvailability();
 
@@ -1093,8 +1137,10 @@
 
     const input = document.getElementById('chatTextInput');
     if (input) {
+      input.addEventListener('input', () => resizeComposer(input));
+      window.addEventListener('resize', () => resizeComposer(input));
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
           e.preventDefault();
           sendChatMessage();
         }

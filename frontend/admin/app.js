@@ -543,7 +543,7 @@ function openCallDetailModal(callerName, phone, intent, dept, duration, status) 
       <div>
         <h5 style="font-size:13px; font-weight:600; color:#0F172A; margin-bottom:6px;">Automated Summary</h5>
         <p style="font-size:13px; line-height:1.5; color:#334155; margin:0; background:#FAFAFA; border:1px solid #E5E7EB; border-radius:8px; padding:12px;">
-          Patient inquired regarding availability in the <strong>${dept}</strong> department for follow-up consultation. System confirmed insurance eligibility and offered slots. Resolution concluded successfully without human escalation.
+          Patient inquired regarding availability in the <strong>${dept}</strong> department for follow-up consultation. The system offered available slots. Resolution concluded successfully without human escalation.
         </p>
       </div>
     </div>
@@ -716,7 +716,7 @@ function openAddKnowledgeModal() {
         <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:6px;">Category</label>
         <select id="kbCategory" style="width:100%; height:38px; border:1px solid #CBD5E1; border-radius:6px; padding:0 10px; font-size:13px; background:#fff;">
           <option value="FAQ">Doctor Schedules & Availability</option>
-          <option value="Prices">Consultation Fees & Insurance</option>
+          <option value="Prices">Consultation Fees</option>
           <option value="Policies">Cancellation & Rescheduling Policies</option>
           <option value="Services">Laboratory & Radiology Prep Guidelines</option>
         </select>

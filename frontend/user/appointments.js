@@ -13,6 +13,7 @@
   let allAppointments = [];
   let allSpecialties = [];
   let allDoctors = [];
+  let appointmentRequest = 0;
   let currentTab = 'upcoming';
 
   function parseApptDate(dateStr) {
@@ -44,17 +45,17 @@
   }
 
   async function loadInitialData() {
-    try {
-      allSpecialties = await UserApi.getSpecialties();
-      populateSpecialtyFilter(allSpecialties);
-    } catch (_) {}
-
-    try {
-      allDoctors = await UserApi.getDoctors();
-      populateDoctorFilter(allDoctors);
-    } catch (_) {}
-
-    await fetchAndRenderAppointments();
+    await Promise.allSettled([
+      fetchAndRenderAppointments(),
+      UserApi.getSpecialties().then(items => {
+        allSpecialties = items;
+        populateSpecialtyFilter(items);
+      }),
+      UserApi.getDoctors().then(items => {
+        allDoctors = items;
+        populateDoctorFilter(items);
+      })
+    ]);
   }
 
   function populateSpecialtyFilter(specialties) {
@@ -88,10 +89,16 @@
   }
 
   async function fetchAndRenderAppointments() {
+    const requestId = ++appointmentRequest;
     try {
-      allAppointments = await UserApi.getAppointments();
+      const appointments = await UserApi.getAppointments(true);
+      if (requestId !== appointmentRequest) return;
+      allAppointments = appointments;
     } catch (_) {
-      allAppointments = [];
+      if (requestId !== appointmentRequest) return;
+      const isAr = window.getCurrentLang?.() === 'ar';
+      showToast(isAr ? 'تعذر تحديث المواعيد' : 'Could not refresh appointments.', 'error');
+      return;
     }
 
     renderAppointmentsList();
@@ -632,6 +639,12 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     loadInitialData();
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) fetchAndRenderAppointments();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') fetchAndRenderAppointments();
+    });
     window.addEventListener('clinic:language-changed', () => {
       populateSpecialtyFilter(allSpecialties);
       populateDoctorFilter(allDoctors);

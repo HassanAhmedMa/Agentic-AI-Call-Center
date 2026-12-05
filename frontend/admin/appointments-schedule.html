@@ -920,7 +920,7 @@
             <button type="button" class="date-nav-btn" onclick="stepScheduleDate(-1)" title="Previous Day">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-            <input type="date" id="scheduleDateInput" class="date-picker-box" onchange="handleScheduleDateChange(this.value)">
+            <input type="date" id="scheduleDateInput" onclick="if (this.showPicker) { try { this.showPicker(); } catch (_) { this.focus(); } }" class="date-picker-box" onchange="handleScheduleDateChange(this.value)">
             <button type="button" class="date-nav-btn" onclick="stepScheduleDate(1)" title="Next Day">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
             </button>

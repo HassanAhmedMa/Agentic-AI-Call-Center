@@ -826,14 +826,6 @@
       formHtml = `
         <form onsubmit="handleEditPatientSubmit(event, 'medical')" style="display:flex; flex-direction:column; gap:14px;">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            <div>
-              <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">Insurance Provider</label>
-              <input type="text" id="editInsuranceProvider" value="${escapeHtml(patient.insurance_provider && patient.insurance_provider !== 'None' ? patient.insurance_provider : '')}" placeholder="e.g. AXA Egypt, MetLife, Self-Pay" style="width:100%; height:38px; border:1px solid #CBD5E1; border-radius:6px; padding:0 12px; font-size:13px;">
-            </div>
-            <div>
-              <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">Insurance Policy Number</label>
-              <input type="text" id="editInsurancePolicy" value="${escapeHtml(patient.insurance_policy_number && patient.insurance_policy_number !== 'None' ? patient.insurance_policy_number : '')}" placeholder="e.g. POL-123456" style="width:100%; height:38px; border:1px solid #CBD5E1; border-radius:6px; padding:0 12px; font-size:13px;">
-            </div>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
             <div>
@@ -899,10 +891,6 @@
           </div>
           <div style="font-weight:700; color:#1E3A8A; font-size:13px; border-bottom:1px solid #E2E8F0; padding-bottom:6px; margin-top:4px;">Medical Information</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-            <div>
-              <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">Insurance Provider</label>
-              <input type="text" id="editInsuranceProvider" value="${escapeHtml(patient.insurance_provider && patient.insurance_provider !== 'None' ? patient.insurance_provider : '')}" placeholder="e.g. AXA Egypt" style="width:100%; height:38px; border:1px solid #CBD5E1; border-radius:6px; padding:0 12px; font-size:13px;">
-            </div>
             <div>
               <label style="display:block; font-size:12px; font-weight:600; color:#475569; margin-bottom:4px;">Policy Number</label>
               <input type="text" id="editInsurancePolicy" value="${escapeHtml(patient.insurance_policy_number && patient.insurance_policy_number !== 'None' ? patient.insurance_policy_number : '')}" placeholder="e.g. POL-123456" style="width:100%; height:38px; border:1px solid #CBD5E1; border-radius:6px; padding:0 12px; font-size:13px;">
@@ -989,15 +977,11 @@
     }
 
     if (section === 'medical' || section === 'all') {
-      const insProviderEl = document.getElementById('editInsuranceProvider');
-      const insPolicyEl = document.getElementById('editInsurancePolicy');
       const bloodTypeEl = document.getElementById('editBloodType');
       const allergiesEl = document.getElementById('editAllergies');
       const chronicEl = document.getElementById('editChronic');
       const pharmacyEl = document.getElementById('editPharmacy');
 
-      if (insProviderEl) payload.insurance_provider = insProviderEl.value.trim() || null;
-      if (insPolicyEl) payload.insurance_policy_number = insPolicyEl.value.trim() || null;
       if (bloodTypeEl) {
         payload.blood_type = bloodTypeEl.value;
         payload.bloodType = bloodTypeEl.value;
@@ -1250,11 +1234,9 @@
       loadPatientAppointments(patient);
     } else if (currentDetailSubTab === 'records') {
       const bType = document.getElementById('fieldRecordsBloodType');
-      const ins = document.getElementById('fieldRecordsInsurance');
       const allg = document.getElementById('fieldRecordsAllergies');
       const chr = document.getElementById('fieldRecordsChronic');
       if (bType) bType.textContent = patient.bloodType || 'O+';
-      if (ins) ins.textContent = patient.insurance_provider ? `${patient.insurance_provider} (${patient.insurance_policy_number || 'No Policy #'})` : 'Self-Pay / None';
       if (allg) allg.textContent = patient.allergies || 'None recorded';
       if (chr) chr.textContent = patient.chronicConditions || 'None recorded';
     } else if (currentDetailSubTab === 'history') {

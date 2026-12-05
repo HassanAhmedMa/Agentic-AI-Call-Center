@@ -105,7 +105,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="styles.css?v=4.0">
+  <link rel="stylesheet" href="styles.css?v=5.1">
 </head>
 <body>
 
@@ -302,7 +302,7 @@
 
           <div class="filter-item-col">
             <label class="filter-lbl" data-i18n="filter_date_label">Date</label>
-            <input type="date" class="filter-date-input" id="apptDateFilter" onchange="applyAppointmentFilters()">
+            <input type="date" class="filter-date-input" id="apptDateFilter" onclick="if (this.showPicker) { try { this.showPicker(); } catch (_) { this.focus(); } }" onchange="applyAppointmentFilters()">
           </div>
 
           <button class="filter-reset-btn" onclick="resetAppointmentFilters()" title="Reset Filters" data-i18n="reset_filters">
@@ -415,7 +415,7 @@
   <script src="common.js?v=4.5"></script>
   <script src="portal-api.js?v=4.5"></script>
   <script src="portal-session.js?v=4.5"></script>
-  <script src="api.js?v=4.5"></script>
-  <script src="appointments.js?v=5.8"></script>
+  <script src="api.js?v=4.6"></script>
+  <script src="appointments.js?v=5.9"></script>
 </body>
 </html>

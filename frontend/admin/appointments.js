@@ -1178,13 +1178,6 @@ function switchApptDetailTab(tab, btn) {
           <span class="appt-info-sub">Phone: ${selectedAppointment.patientPhone}</span>
         </div>
       </div>
-      <div class="appt-info-block" style="grid-column:span 2;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        <div class="appt-info-text">
-          <span class="appt-info-label">Insurance Provider</span>
-          <span class="appt-info-value">${selectedAppointment.insurance || 'Direct Cash / Non-insured'}</span>
-          <span class="appt-info-sub">Coverage: 80% Co-pay verified</span>
-        </div>
       </div>
     `;
   } else if (tab === 'history') {
