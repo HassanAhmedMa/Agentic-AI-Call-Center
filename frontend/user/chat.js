@@ -333,33 +333,47 @@
     return new Intl.DateTimeFormat(ar ? 'ar-EG' : 'en-GB', {day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Cairo'}).format(parsed);
   }
 
+  function isArabicSite() {
+    return Boolean(window.getCurrentLang && window.getCurrentLang() === 'ar');
+  }
+
   function renderSavedAction(container, data) {
-    const isAr = window.getCurrentLang && window.getCurrentLang() === 'ar';
+    const isAr = isArabicSite();
     const card = document.createElement('div');
     card.className = data.type === 'appointment_success' ? 'chat-action-success' : 'chat-booking-summary';
     const title = document.createElement('strong');
     const selected = data.selection || {};
+    const successText = isAr
+      ? (({book: 'تم حجز الموعد', reschedule: 'تم تعديل الموعد', cancel: 'تم إلغاء الموعد'}[data.operation] || 'تم تحديث الموعد') + ' ✓')
+      : ('✓ ' + ({book: 'Appointment booked', reschedule: 'Appointment rescheduled', cancel: 'Appointment cancelled'}[data.operation] || 'Appointment updated'));
     title.textContent = data.type === 'action_proposal'
       ? `${prettyDate(selected.date)} · ${selected.start_time || ''}`
-      : '✓ ' + ({book:'Appointment booked',reschedule:'Appointment rescheduled',cancel:'Appointment cancelled'}[data.operation] || 'Appointment updated');
+      : successText;
     card.appendChild(title);
     if (selected.doctor) {
       const identity = document.createElement('div');
       identity.className = 'chat-action-doctor';
-      const doctorName = isAr ? selected.doctor.name_ar : selected.doctor.name_en;
+      const doctorName = isAr ? (selected.doctor.name_ar || selected.doctor.name_en) : (selected.doctor.name_en || selected.doctor.name_ar);
       const specialty = selected.doctor.specialty || {};
-      identity.textContent = doctorName + ' · ' + (isAr ? specialty.name_ar || '' : specialty.name_en || '');
+      identity.textContent = doctorName + ' · ' + (isAr ? (specialty.name_ar || specialty.name_en || '') : (specialty.name_en || specialty.name_ar || ''));
       card.insertBefore(identity, title);
     }
     if (data.type === 'action_proposal') {
       const confirm = document.createElement('button');
       confirm.className = 'chat-doc-book-btn';
-      confirm.textContent = (isAr ? 'تأكيد ' : 'Confirm ') + ({book:'booking',reschedule:'reschedule',cancel:'cancellation'}[selected.operation] || 'booking') + (selected.doctor ? ' · ' + (isAr ? selected.doctor.name_ar : selected.doctor.name_en) : '') + (selected.start_time ? ` · ${selected.start_time}` : '');
+      const opLabel = isAr
+        ? ({book: 'الحجز', reschedule: 'تعديل الموعد', cancel: 'إلغاء الموعد'}[selected.operation] || 'الحجز')
+        : ({book: 'booking', reschedule: 'reschedule', cancel: 'cancellation'}[selected.operation] || 'booking');
+      const docName = selected.doctor ? (isAr ? (selected.doctor.name_ar || selected.doctor.name_en) : (selected.doctor.name_en || selected.doctor.name_ar)) : '';
+      confirm.textContent = (isAr ? 'تأكيد ' : 'Confirm ') + opLabel + (docName ? ' · ' + docName : '') + (selected.start_time ? ` · ${selected.start_time}` : '');
       confirm.onclick = () => {
         if (chatSending) return;
+        const arNow = isArabicSite();
         confirm.disabled = true;
-        confirm.textContent = isAr ? 'جارٍ التأكيد…' : 'Confirming…';
-        document.getElementById('chatTextInput').value = 'Yes, please proceed with the pending action.';
+        confirm.textContent = arNow ? 'جارٍ التأكيد…' : 'Confirming…';
+        document.getElementById('chatTextInput').value = arNow
+          ? 'نعم، يرجى تنفيذ الإجراء المعلّق.'
+          : 'Yes, please proceed with the pending action.';
         window.sendChatMessage({confirmationId: data.confirmation_id});
       };
       card.appendChild(confirm);
@@ -369,18 +383,24 @@
       next.className = 'chat-doc-book-btn';
       next.textContent = (isAr ? 'متابعة تعديل الموعد: ' : 'Continue reschedule: ') + (data.next_action.doctor_name || '') + ' · ' + prettyDate(data.next_action.date) + ' · ' + data.next_action.start_time;
       next.onclick = () => {
-        document.getElementById('chatTextInput').value = `Please propose rescheduling appointment ${data.next_action.appointment_id} to ${data.next_action.date} at ${data.next_action.start_time}.`;
+        const arNow = isArabicSite();
+        document.getElementById('chatTextInput').value = arNow
+          ? `يرجى تجهيز تعديل الموعد رقم ${data.next_action.appointment_id} إلى تاريخ ${data.next_action.date} الساعة ${data.next_action.start_time}.`
+          : `Please propose rescheduling appointment ${data.next_action.appointment_id} to ${data.next_action.date} at ${data.next_action.start_time}.`;
         window.sendChatMessage();
       };
       card.appendChild(next);
     }
-    const link = document.createElement('a');link.href='appointments.html';link.textContent=isAr?'عرض مواعيدي':'View my appointments';card.appendChild(link);
+    const link = document.createElement('a');
+    link.href = 'appointments.html';
+    link.textContent = isAr ? 'عرض مواعيدي' : 'View my appointments';
+    card.appendChild(link);
     container.appendChild(card);
   }
 
 
   function restoreWidget(container, widget) {
-    const lang = (window.getCurrentLang && window.getCurrentLang()) || 'en';
+    const isAr = isArabicSite();
     const data = widget;
     const botSlots = {widgetContainer:container};
     if (widget.type === 'bundle') {
@@ -396,14 +416,17 @@
               choice.className = 'slot-pill-btn';
               choice.textContent = slot.start_time + ' · ' + prettyDate(slot.date);
               choice.onclick = () => {
-                document.getElementById('chatTextInput').value = `Please propose booking doctor_id ${data.doctor_id} on ${slot.date} at ${slot.start_time}.`;
+                const arNow = isArabicSite();
+                document.getElementById('chatTextInput').value = arNow
+                  ? `يرجى تجهيز حجز موعد مع الطبيب رقم ${data.doctor_id} بتاريخ ${slot.date} الساعة ${slot.start_time}.`
+                  : `Please propose booking doctor_id ${data.doctor_id} on ${slot.date} at ${slot.start_time}.`;
                 window.sendChatMessage();
               };
               host.appendChild(choice);
             }
             if (!(data.slots || []).length) host.textContent = data.unavailable
-              ? (lang === 'ar' ? 'تعذر التحقق من المواعيد المقترحة.' : 'Suggested slots could not be checked.')
-              : (lang === 'ar' ? 'لا توجد مواعيد متجاورة متاحة لهذا اليوم.' : 'No adjacent slots available on this day.');
+              ? (isAr ? 'تعذّر التحقق من المواعيد المقترحة.' : 'Suggested slots could not be checked.')
+              : (isAr ? 'لا توجد مواعيد متجاورة متاحة لهذا اليوم.' : 'No adjacent slots available on this day.');
           }
 
     } else if (widget.type === 'appointment_cards') {
@@ -412,20 +435,24 @@
             card.className = 'chat-booking-summary';
             const label = document.createElement('p');
             const doctor = appointment.doctor;
-            const name = lang === 'ar' ? doctor.name_ar : doctor.name_en;
+            const name = isAr ? (doctor.name_ar || doctor.name_en) : (doctor.name_en || doctor.name_ar);
             label.textContent = `${name} · ${prettyDate(appointment.date)} · ${appointment.start_time}`;
             card.appendChild(label);
             const change = document.createElement('button');
             change.className = 'chat-doc-book-btn';
-            change.textContent = lang === 'ar' ? 'تعديل الموعد' : 'Reschedule';
+            change.textContent = isAr ? 'تعديل الموعد' : 'Reschedule';
             change.onclick = () => window.selectDoctorFromCard(name, doctor.id, appointment.id);
             card.appendChild(change);
             const cancel = document.createElement('button');
             cancel.className = 'chat-cancel-action';
-            cancel.textContent = lang === 'ar' ? 'إلغاء الموعد' : 'Cancel appointment';
+            cancel.textContent = isAr ? 'إلغاء الموعد' : 'Cancel appointment';
             cancel.onclick = () => {
+              const arNow = isArabicSite();
+              const docLabel = arNow ? (doctor.name_ar || doctor.name_en) : (doctor.name_en || doctor.name_ar);
               const input = document.getElementById('chatTextInput');
-              input.value = `Please prepare cancellation of appointment ${appointment.id} with ${name} on ${appointment.date} at ${appointment.start_time}. Ask me to confirm first.`;
+              input.value = arNow
+                ? `يرجى تجهيز إلغاء الموعد رقم ${appointment.id} مع ${docLabel} بتاريخ ${appointment.date} الساعة ${appointment.start_time}، واطلب مني التأكيد أولاً.`
+                : `Please prepare cancellation of appointment ${appointment.id} with ${docLabel} on ${appointment.date} at ${appointment.start_time}. Ask me to confirm first.`;
               window.sendChatMessage();
             };
             card.appendChild(cancel);
@@ -538,7 +565,10 @@
     const botSlots = createStreamingBotRow();
     if (!botSlots) return;
 
-    const lang = [...text].some(char => /\p{Script=Arabic}/u.test(char) && /\p{Letter}/u.test(char)) ? 'ar' : /[a-z]/i.test(text) ? 'en' : (window.getCurrentLang?.() || 'en');
+    const siteLang = isArabicSite() ? 'ar' : 'en';
+    const lang = options.confirmationId
+      ? siteLang
+      : ([...text].some(char => /\p{Script=Arabic}/u.test(char) && /\p{Letter}/u.test(char)) ? 'ar' : /[a-z]/i.test(text) ? 'en' : siteLang);
     const rawBase = (typeof getApiBaseUrl === 'function' ? getApiBaseUrl() : '');
     const cleanBase = rawBase ? rawBase.replace(/\/+$/, '') : '';
     const chatUrl = cleanBase.endsWith('/api/v1') ? `${cleanBase}/portal/chat/message` : `${cleanBase}/api/v1/portal/chat/message`;
@@ -617,50 +647,59 @@
         } else if (eventType === 'widget' && data.type === 'doctor_recommendations') {
           const host = botSlots.widgetContainer.querySelector(`[data-doctor-id="${Number(data.doctor_id)}"] .chat-doctor-suggestions`);
           if (host) {
+            const uiAr = isArabicSite();
             host.replaceChildren();
             for (const slot of data.slots || []) {
               const choice = document.createElement('button');
               choice.className = 'slot-pill-btn';
               choice.textContent = slot.start_time + ' · ' + prettyDate(slot.date);
               choice.onclick = () => {
-                document.getElementById('chatTextInput').value = `Please propose booking doctor_id ${data.doctor_id} on ${slot.date} at ${slot.start_time}.`;
+                const arNow = isArabicSite();
+                document.getElementById('chatTextInput').value = arNow
+                  ? `يرجى تجهيز حجز موعد مع الطبيب رقم ${data.doctor_id} بتاريخ ${slot.date} الساعة ${slot.start_time}.`
+                  : `Please propose booking doctor_id ${data.doctor_id} on ${slot.date} at ${slot.start_time}.`;
                 window.sendChatMessage();
               };
               host.appendChild(choice);
             }
             if (!(data.slots || []).length) host.textContent = data.unavailable
-              ? (lang === 'ar' ? 'تعذر التحقق من المواعيد المقترحة.' : 'Suggested slots could not be checked.')
-              : (lang === 'ar' ? 'لا توجد مواعيد متجاورة متاحة لهذا اليوم.' : 'No adjacent slots available on this day.');
+              ? (uiAr ? 'تعذّر التحقق من المواعيد المقترحة.' : 'Suggested slots could not be checked.')
+              : (uiAr ? 'لا توجد مواعيد متجاورة متاحة لهذا اليوم.' : 'No adjacent slots available on this day.');
           }
         } else if (eventType === 'error') {
           streamFailed = true;
-          botSlots.textContent.textContent = lang === 'ar'
-            ? 'تعذر إكمال الطلب. حاول مرة أخرى.' : 'The request failed. Please retry.';
+          botSlots.textContent.textContent = isArabicSite()
+            ? 'تعذّر إكمال الطلب. يرجى المحاولة مرة أخرى.' : 'The request failed. Please retry.';
         } else if (eventType === 'token') {
           const chunk = data.text ?? data.token ?? '';
           fullAssistantText += chunk;
           botSlots.textContent.innerHTML = escapeHtml(fullAssistantText.replace(/[—–]/g, ', ')).replace(/\n/g, '<br>');
           scrollToBottom(true);
         } else if (eventType === 'widget' && data.type === 'appointment_cards') {
+          const uiAr = isArabicSite();
           for (const appointment of data.appointments || []) {
             const card = document.createElement('div');
             card.className = 'chat-booking-summary';
             const label = document.createElement('p');
             const doctor = appointment.doctor;
-            const name = lang === 'ar' ? doctor.name_ar : doctor.name_en;
+            const name = uiAr ? (doctor.name_ar || doctor.name_en) : (doctor.name_en || doctor.name_ar);
             label.textContent = `${name} · ${prettyDate(appointment.date)} · ${appointment.start_time}`;
             card.appendChild(label);
             const change = document.createElement('button');
             change.className = 'chat-doc-book-btn';
-            change.textContent = lang === 'ar' ? 'تعديل الموعد' : 'Reschedule';
+            change.textContent = uiAr ? 'تعديل الموعد' : 'Reschedule';
             change.onclick = () => window.selectDoctorFromCard(name, doctor.id, appointment.id);
             card.appendChild(change);
             const cancel = document.createElement('button');
             cancel.className = 'chat-cancel-action';
-            cancel.textContent = lang === 'ar' ? 'إلغاء الموعد' : 'Cancel appointment';
+            cancel.textContent = uiAr ? 'إلغاء الموعد' : 'Cancel appointment';
             cancel.onclick = () => {
+              const arNow = isArabicSite();
+              const docLabel = arNow ? (doctor.name_ar || doctor.name_en) : (doctor.name_en || doctor.name_ar);
               const input = document.getElementById('chatTextInput');
-              input.value = `Please prepare cancellation of appointment ${appointment.id} with ${name} on ${appointment.date} at ${appointment.start_time}. Ask me to confirm first.`;
+              input.value = arNow
+                ? `يرجى تجهيز إلغاء الموعد رقم ${appointment.id} مع ${docLabel} بتاريخ ${appointment.date} الساعة ${appointment.start_time}، واطلب مني التأكيد أولاً.`
+                : `Please prepare cancellation of appointment ${appointment.id} with ${docLabel} on ${appointment.date} at ${appointment.start_time}. Ask me to confirm first.`;
               window.sendChatMessage();
             };
             card.appendChild(cancel);
@@ -745,7 +784,7 @@
         </div>
         <button class="chat-doc-book-btn">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>${isAr ? 'احجز ميعاد' : 'Book Appointment'}</span>
+          <span>${isAr ? 'حجز موعد' : 'Book Appointment'}</span>
         </button>
       `;
       card.querySelector('.chat-doc-book-btn').onclick = () => window.selectDoctorFromCard(doc.name, Number(doc.id));
@@ -771,7 +810,7 @@
     const tag = ['div','p','strong','span','button','a'].includes(tree.tag) ? tree.tag : 'span';
     const node = document.createElement(tag);
     node.className = String(tree.className || '');
-    if (tag === 'button') {node.disabled=true;node.title='Previous selection';}
+    if (tag === 'button') {node.disabled=true;node.title=isArabicSite() ? 'اختيار سابق' : 'Previous selection';}
     if (tag === 'a' && tree.href === 'appointments.html') node.href=tree.href;
     for (const child of (tree.children || []).slice(0,500)) node.appendChild(restoreCard(child,depth+1));
     return node;
@@ -803,7 +842,7 @@
     const row = createStreamingBotRow();
     if (!row) return;
     persistDirectCard(row);
-    row.textContent.textContent = "Loading available appointments…";
+    row.textContent.textContent = isAr ? 'جارٍ تحميل المواعيد المتاحة…' : 'Loading available appointments…';
     chatSending = true;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
@@ -838,7 +877,7 @@
             const summary = createStreamingBotRow();
             if (!summary) return;
             persistDirectCard(summary);
-            summary.textContent.textContent = "Preparing appointment…";
+            summary.textContent.textContent = isAr ? 'جارٍ تجهيز الموعد…' : 'Preparing appointment…';
             chatSending = true;
             try {
               const proposalResponse = await fetch(`${api}/portal/chat/${appointmentId ? "propose-change" : "propose-booking"}`, {
@@ -903,7 +942,9 @@
                   window.UserApi?.invalidateAppointments();
                   status.textContent = isAr ? 'تم حفظ الموعد بنجاح.' : 'Appointment saved successfully.';
                   status.className = 'chat-booking-status is-success';
-                  summary.textContent.textContent = (isAr ? 'تم الحجز بنجاح. رقم الموعد: ' : 'Booking saved. Appointment ID: ') + result.appointment.id;
+                  summary.textContent.textContent = (appointmentId
+                    ? (isAr ? 'تم تعديل الموعد بنجاح. رقم الموعد: ' : 'Appointment rescheduled. Appointment ID: ')
+                    : (isAr ? 'تم الحجز بنجاح. رقم الموعد: ' : 'Booking saved. Appointment ID: ')) + result.appointment.id;
                   summary.textContent.classList.add('chat-action-success');
                   confirm.remove();
                   const link = document.createElement('a');
@@ -950,7 +991,10 @@
                 cancel.className = 'chat-cancel-action';
                 cancel.textContent = (isAr ? 'طلب إلغاء موعد ' : 'Request cancellation: ') + error.details.doctor;
                 cancel.onclick = () => {
-                  document.getElementById('chatTextInput').value = `Please propose cancelling appointment ${error.details.appointment_id} with ${error.details.doctor}. Ask me to confirm first.`;
+                  const arNow = isArabicSite();
+                  document.getElementById('chatTextInput').value = arNow
+                    ? `يرجى تجهيز إلغاء الموعد رقم ${error.details.appointment_id} مع ${error.details.doctor}، واطلب مني التأكيد أولاً.`
+                    : `Please propose cancelling appointment ${error.details.appointment_id} with ${error.details.doctor}. Ask me to confirm first.`;
                   window.sendChatMessage();
                 };
                 summary.widgetContainer.appendChild(cancel);
@@ -978,7 +1022,7 @@
   window.selectSlotFromChat = function (doctorName, timeStr) {
     const isAr = window.getCurrentLang && window.getCurrentLang() === 'ar';
     const input = document.getElementById('chatTextInput');
-    const msg = isAr ? `احجز لي ميعاد الساعة ${timeStr} مع ${doctorName}` : `Please book ${timeStr} with ${doctorName}`;
+    const msg = isAr ? `يرجى حجز موعد الساعة ${timeStr} مع ${doctorName}` : `Please book ${timeStr} with ${doctorName}`;
     if (input) {
       input.value = msg;
       sendChatMessage();
@@ -1146,6 +1190,13 @@
         }
       });
     }
+
+    window.addEventListener('clinic:language-changed', () => {
+      if (THREADS_STORAGE_KEY && !chatSending) {
+        loadThreadMessages(getActiveThread());
+        renderThreadsList();
+      }
+    });
 
     // Auto-scroll to latest message on page entry
     scrollToBottom(false);

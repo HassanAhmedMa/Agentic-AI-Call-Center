@@ -39,90 +39,117 @@
     .replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776));
 
   const messages = {
-    PHONE_ALREADY_REGISTERED: ['This phone number is already registered.', 'رقم الموبايل ده متسجل بالفعل.'],
-    EMAIL_ALREADY_REGISTERED: ['This email is already registered. Sign in or reset your password.', 'البريد ده متسجل بالفعل. سجّل دخولك أو غيّر كلمة السر.'],
-    VERIFICATION_REQUIRED: ['Check your credentials or verification link and try again.', 'راجع بيانات الدخول أو لينك التأكيد وحاول تاني.'],
-    SESSION_EXPIRED: ['Your session expired. Sign in again.', 'الجلسة انتهت. سجّل دخولك تاني.'],
-    INVALID_CODE: ['Enter the correct verification code.', 'اكتب كود التأكيد الصحيح.'],
-    VALIDATION_FAILED: ['Check your name, phone, date of birth, consent and matching passwords (at least 12 characters).', 'راجع الاسم والموبايل وتاريخ الميلاد والموافقة. كلمتا السر لازم يكونوا زي بعض ومن ١٢ حرف على الأقل.'],
-    PASSWORD_MISMATCH: ['Passwords do not match.', 'كلمتا السر غير متطابقتين.'],
-    PASSWORD_TOO_SHORT: ['Password must be at least 8 characters long.', 'يجب أن لا تقل كلمة السر عن ٨ أحرف.'],
-    RATE_LIMITED: ['Too many attempts. Wait before trying again.', 'محاولات كتير. استنى شوية وحاول تاني.'],
-    REGISTRATION_REQUIRED: ['Your email is verified. Complete your clinic profile first.', 'بريدك متأكد. كمّل بيانات حساب العيادة الأول.'],
-    unavailable: ['The service is unavailable. Please try again.', 'الخدمة مش متاحة دلوقتي. حاول تاني.'],
-    BACKEND_UNREACHABLE: ['Cannot connect to backend (ports 8000 & 8002). Make sure uvicorn or your tunnel is running.', 'مش قادرين نوصل للسيرفر (بورت 8000 و 8002). اتأكد إن سيرفر الـ backend أو الـ tunnel شغال.'],
-    sent: ['Check your email for the verification code.', 'راجع بريدك علشان كود التأكيد.'],
-    recovered: ['If this email has an account, a password-reset link will arrive shortly.', 'لو البريد ده ليه حساب، هيوصلك لينك تغيير كلمة السر.'],
-    reset: ['Password updated. Sign in with your new password.', 'كلمة السر اتغيرت. سجّل دخولك بكلمة السر الجديدة.']
+    PHONE_ALREADY_REGISTERED: ['This phone number is already registered.', 'رقم الهاتف مسجّل بالفعل.'],
+    EMAIL_ALREADY_REGISTERED: ['This email is already registered. Sign in or reset your password.', 'هذا البريد الإلكتروني مسجّل بالفعل. يرجى تسجيل الدخول أو إعادة تعيين كلمة المرور.'],
+    VERIFICATION_REQUIRED: ['Check your credentials or verification link and try again.', 'يرجى التحقّق من بيانات الدخول أو رابط التأكيد والمحاولة مرة أخرى.'],
+    SESSION_EXPIRED: ['Your session expired. Sign in again.', 'انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.'],
+    INVALID_CODE: ['Enter the correct verification code.', 'يرجى إدخال رمز التحقّق الصحيح.'],
+    VALIDATION_FAILED: ['Check your name, phone, date of birth, consent and matching passwords (at least 12 characters).', 'يرجى التحقّق من الاسم ورقم الهاتف وتاريخ الميلاد والموافقة وتطابق كلمتي المرور (١٢ حرفاً على الأقل).'],
+    PASSWORD_MISMATCH: ['Passwords do not match.', 'كلمتا المرور غير متطابقتين.'],
+    PASSWORD_TOO_SHORT: ['Password must be at least 8 characters long.', 'يجب ألا تقل كلمة المرور عن ٨ أحرف.'],
+    RATE_LIMITED: ['Too many attempts. Wait before trying again.', 'محاولات كثيرة جداً. يرجى الانتظار ثم المحاولة مرة أخرى.'],
+    REGISTRATION_REQUIRED: ['Your email is verified. Complete your clinic profile first.', 'تم التحقّق من بريدك الإلكتروني. يرجى استكمال بيانات حسابك في العيادة أولاً.'],
+    unavailable: ['The service is unavailable. Please try again.', 'الخدمة غير متاحة حالياً. يرجى المحاولة مرة أخرى.'],
+    BACKEND_UNREACHABLE: ['Cannot connect to backend (ports 8000 & 8002). Make sure uvicorn or your tunnel is running.', 'تعذّر الاتصال بالخادم (المنفذان 8000 و8002). يرجى التأكد من تشغيل الخادم.'],
+    sent: ['Check your email for the verification code.', 'يرجى مراجعة بريدك الإلكتروني للحصول على رمز التحقّق.'],
+    recovered: ['If this email has an account, a password-reset link will arrive shortly.', 'إذا كان لهذا البريد الإلكتروني حساب مسجّل، فسيصلك رابط إعادة تعيين كلمة المرور قريباً.'],
+    reset: ['Password updated. Sign in with your new password.', 'تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.']
   };
 
   const translations = {
-    'Your Health, Our Care': 'صحتك ورعايتك عندنا',
-    'Need help?': 'محتاج مساعدة؟',
-    'Back to Login': 'الرجوع لتسجيل الدخول',
-    'Welcome Back': 'أهلاً بيك من جديد',
+    'Shiffaa Clinics': 'عيادات شفاء',
+    'Your Health, Our Care': 'صحتكم أولويتنا ورعايتنا',
+    'Need help?': 'هل تحتاج إلى مساعدة؟',
+    'Back to Login': 'العودة إلى تسجيل الدخول',
+    'Welcome Back': 'مرحباً بعودتك',
     'Access your healthcare, anytime': 'خدمات عيادتك في أي وقت',
-    'Log in to book appointments, manage your medical records, and chat with our AI assistant.': 'سجّل دخولك للوصول لخدمات العيادة والمساعد الذكي.',
-    'Book & manage appointments': 'احجز وتابع مواعيدك',
-    'Access your medical records': 'تابع بيانات حسابك',
-    'Get instant help from our AI assistant': 'اسأل المساعد الذكي',
-    'Log in to your account': 'سجّل دخولك لحسابك',
-    'Enter your email to continue to Shiffaa Clinics.': 'اكتب بريدك وكلمة السر علشان تدخل لعيادات شفاء.',
-    'Enter your email to continue to Nile Clinics.': 'اكتب بريدك وكلمة السر علشان تدخل لعيادات شفاء.',
-    'Access your appointments, medical records, and 24/7 AI support.': 'ادخل لحساب العيادة وخدمات المساعد الذكي.',
-    'or continue with': 'أو كمّل باستخدام',
-    'Continue with Google': 'كمّل بجوجل',
-    "Don't have an account?": 'لسه معندكش حساب؟',
-    'Join Shiffaa Clinics': 'انضم لعيادات شفاء',
-    'Join Nile Clinics': 'انضم لعيادات شفاء',
-    'Create your account to start booking appointments, access your records, and get 24/7 support.': 'سجّل بياناتك علشان تبدأ تستخدم خدمات العيادة.',
-    'Easy appointment booking': 'حجز مواعيد بسهولة',
-    'Secure access to your medical records': 'دخول آمن لحسابك',
-    'AI assistant for instant help': 'مساعد ذكي يجاوبك',
-    'Create your account': 'اعمل حسابك',
-    'Fill in your details to get started.': 'اكتب بياناتك علشان تبدأ.',
-    'Join Shiffaa Clinics to book appointments, access your records, and get 24/7 support.': 'انضم لعيادات شفاء واستعمل خدمات العيادة.',
-    'Join Nile Clinics to book appointments, access your records, and get 24/7 support.': 'انضم لعيادات شفاء واستعمل خدمات العيادة.',
-    'Enter your password': 'ادخل كلمه السر',
-    'Confirm your new password': 'أعد إدخال كلمة السر الجديدة',
+    'Log in to book appointments, manage your visits, and chat directly with our care team.': 'سجّل الدخول لحجز المواعيد وإدارة زياراتك والتواصل المباشر مع فريق الرعاية لدينا.',
+    'Log in to book appointments, manage your medical records, and chat with our AI assistant.': 'سجّل الدخول لحجز المواعيد وإدارة سجلاتك الطبية والتحدث مع المساعد الذكي.',
+    'Book & manage appointments': 'حجز المواعيد وإدارتها',
+    'Access your medical records': 'الوصول إلى سجلاتك الطبية',
+    'Direct chat for instant help': 'محادثة مباشرة للمساعدة الفورية',
+    'Get instant help from our AI assistant': 'احصل على مساعدة فورية من المساعد الذكي',
+    'Log in to your account': 'تسجيل الدخول إلى حسابك',
+    'Enter your email to continue to Shiffaa Clinics.': 'أدخل بريدك الإلكتروني وكلمة المرور للدخول إلى عيادات شفاء.',
+    'Enter your email to continue to Nile Clinics.': 'أدخل بريدك الإلكتروني وكلمة المرور للدخول إلى عيادات شفاء.',
+    'Access your appointments, medical records, and 24/7 AI support.': 'الوصول إلى مواعيدك وسجلاتك الطبية والدعم الذكي على مدار الساعة.',
+    'or continue with': 'أو المتابعة باستخدام',
+    'or': 'أو',
+    'Continue with Google': 'المتابعة باستخدام جوجل',
+    "Don't have an account?": 'ليس لديك حساب؟',
+    'Join Shiffaa Clinics': 'انضم إلى عيادات شفاء',
+    'Join Nile Clinics': 'انضم إلى عيادات شفاء',
+    'Create your account to start booking appointments, access your records, and get 24/7 support.': 'أنشئ حسابك لبدء حجز المواعيد والوصول إلى سجلاتك الطبية والحصول على الدعم على مدار الساعة.',
+    'Easy appointment booking': 'حجز المواعيد بسهولة',
+    'Secure access to your medical records': 'وصول آمن إلى سجلاتك الطبية',
+    'AI assistant for instant help': 'مساعد ذكي للمساعدة الفورية',
+    'Create your account': 'إنشاء حساب جديد',
+    'Fill in your details to get started.': 'أدخل بياناتك للبدء.',
+    'Join Shiffaa Clinics to book appointments, access your records, and get 24/7 support.': 'انضم إلى عيادات شفاء لحجز المواعيد والوصول إلى سجلاتك الطبية والحصول على الدعم على مدار الساعة.',
+    'Join Nile Clinics to book appointments, access your records, and get 24/7 support.': 'انضم إلى عيادات شفاء لحجز المواعيد والوصول إلى سجلاتك الطبية والحصول على الدعم على مدار الساعة.',
+    'Enter your password': 'أدخل كلمة المرور',
+    'Create a strong password': 'أنشئ كلمة مرور قوية',
+    'Create a new password': 'إنشاء كلمة مرور جديدة',
+    'Confirm your new password': 'أعد إدخال كلمة المرور الجديدة',
     'Terms of Service': 'شروط الاستخدام',
     'Privacy Policy': 'سياسة الخصوصية',
-    'Already have an account?': 'عندك حساب بالفعل؟',
-    "Didn't receive the code?": 'الكود موصلكش؟',
-    'You are signed in!': 'سجّلت دخولك بنجاح!',
-    'Your verified clinic account is ready. Keep your customer number for future visits.': 'حسابك المتأكد جاهز. احتفظ برقم العميل للزيارات الجاية.',
+    'Already have an account?': 'هل لديك حساب بالفعل؟',
+    "Didn't receive the code?": 'لم يصلك رمز التحقّق؟',
+    "Didn't receive the email?": 'لم يصلك البريد الإلكتروني؟',
+    'You are signed in!': 'تم تسجيل الدخول بنجاح!',
+    'Your verified clinic account is ready. Keep your customer number for future visits.': 'حسابك الموثّق في العيادة جاهز. يرجى الاحتفاظ برقم العميل الخاص بك للزيارات القادمة.',
     'Email': 'البريد الإلكتروني',
-    'Phone': 'الموبايل',
-    'Phone number': 'رقم الموبايل',
+    'Phone': 'رقم الهاتف',
+    'Phone number': 'رقم الهاتف',
     'Email address': 'البريد الإلكتروني',
-    'Password': 'كلمة السر',
-    'Confirm password': 'تأكيد كلمة السر',
-    'Full name': 'الاسم بالكامل',
+    'Password': 'كلمة المرور',
+    'Confirm password': 'تأكيد كلمة المرور',
+    'Confirm new password': 'تأكيد كلمة المرور الجديدة',
+    'Full name': 'الاسم الكامل',
     'Date of birth': 'تاريخ الميلاد',
-    'Log In': 'سجّل دخولك',
+    'Log In': 'تسجيل الدخول',
     'Sign up': 'إنشاء حساب',
-    'Log in': 'سجّل دخولك',
+    'Log in': 'تسجيل الدخول',
     'Create Account': 'إنشاء حساب',
-    'Forgot password?': 'نسيت كلمة السر؟',
-    'Verify your email': 'أكّد بريدك',
+    'Forgot password?': 'هل نسيت كلمة المرور؟',
+    'Verify your email': 'تأكيد البريد الإلكتروني',
     'Verify': 'تأكيد',
-    'Resend code': 'ابعت كود جديد',
-    'Account created successfully!': 'حسابك جاهز!',
-    'Continue to Dashboard': 'كمّل للصفحة الرئيسية',
-    'Reset your password': 'غيّر كلمة السر',
-    'Send reset link': 'ابعت لينك تغيير كلمة السر',
-    'Send Magic Link': 'ابعت لينك الدخول السحري',
-    'New password': 'كلمة السر الجديدة',
-    'Save new password': 'احفظ كلمة السر الجديدة',
-    'Save New Password': 'احفظ كلمة السر الجديدة',
-    'Send a magic link': 'اعادة تعيين كلمة السر',
-    "Enter your email address and we'll send you a secure link to reset your password.": 'ادخل بريدك الالكتروني و هنبعتلك لينك.',
-    "Enter your email address and we'll send you a secure magic link to reset your password.": 'ادخل بريدك الالكتروني و هنبعتلك لينك.',
-    'Gender': 'النوع',
-    'Select gender': 'اختر النوع',
+    'Resend code': 'إعادة إرسال الرمز',
+    'Account created successfully!': 'تم إنشاء الحساب بنجاح!',
+    'Continue to Dashboard': 'المتابعة إلى لوحة التحكم',
+    'Reset your password': 'إعادة تعيين كلمة المرور',
+    'Reset Password': 'إعادة تعيين كلمة المرور',
+    'Send reset link': 'إرسال رابط إعادة التعيين',
+    'Send Magic Link': 'إرسال رابط الاستعادة',
+    'Send a magic link': 'إرسال رابط الاستعادة',
+    'New password': 'كلمة المرور الجديدة',
+    'Save new password': 'حفظ كلمة المرور الجديدة',
+    'Save New Password': 'حفظ كلمة المرور الجديدة',
+    "Enter your email address and we'll send you a secure link to reset your password.": 'أدخل بريدك الإلكتروني وسنرسل إليك رابطاً آمناً لإعادة تعيين كلمة المرور.',
+    "Enter your email address and we'll send you a secure magic link to reset your password.": 'أدخل بريدك الإلكتروني وسنرسل إليك رابطاً آمناً لإعادة تعيين كلمة المرور.',
+    'Secure and encrypted link': 'رابط آمن ومشفّر',
+    'No codes to enter': 'دون الحاجة إلى إدخال رموز',
+    'Quick and easy recovery': 'استعادة سريعة وسهلة',
+    'Check your email': 'تحقّق من بريدك الإلكتروني',
+    'Check your inbox (and spam folder)': 'تحقّق من صندوق الوارد (ومجلد الرسائل غير المرغوب فيها)',
+    'Click the magic link in the email': 'انقر على رابط الاستعادة في البريد الإلكتروني',
+    'The link will expire in 1 hour': 'تنتهي صلاحية الرابط خلال ساعة واحدة',
+    'Keep your account secure': 'حافظ على أمان حسابك',
+    'Open Email App': 'فتح تطبيق البريد الإلكتروني',
+    'Choose a new password for your account.': 'اختر كلمة مرور جديدة لحسابك.',
+    'Password strength': 'قوة كلمة المرور',
+    'At least 8 characters': '٨ أحرف على الأقل',
+    'Include a number': 'تحتوي على رقم',
+    'Include an uppercase letter': 'تحتوي على حرف كبير',
+    'Include a lowercase letter': 'تحتوي على حرف صغير',
+    'Your account is secure': 'حسابك محمي وآمن',
+    'Your password has been updated and all sessions have been refreshed for your safety.': 'تم تحديث كلمة المرور وتجديد جميع الجلسات حفاظاً على أمان حسابك.',
+    '© 2026 Shiffaa Clinics. All rights reserved.': '© 2026 عيادات شفاء. جميع الحقوق محفوظة.',
+    'Gender': 'الجنس',
+    'Select gender': 'اختر الجنس',
     'Male': 'ذكر',
     'Female': 'أنثى',
-    'I agree to use these details to create my clinic account.': 'موافق على استخدام البيانات دي لإنشاء حساب العيادة.'
+    'I agree to use these details to create my clinic account.': 'أوافق على استخدام هذه البيانات لإنشاء حسابي في العيادة.'
   };
 
   /**
@@ -171,7 +198,7 @@
     } catch (error) {
       if (error.message === 'RATE_LIMITED' && error.details?.retry_after) {
         const minutes = Math.max(1, Math.ceil(error.details.retry_after / 60));
-        showToast(language === 'ar' ? `محاولات كتير. جرّب تاني بعد ${minutes} دقيقة.` : `Too many attempts. Try again in ${minutes} minute(s).`);
+        showToast(language === 'ar' ? `محاولات كثيرة جداً. يرجى المحاولة مرة أخرى بعد ${minutes} دقيقة.` : `Too many attempts. Try again in ${minutes} minute(s).`);
       } else {
         showToast(messages[error.message] ? error.message : 'unavailable');
       }
@@ -402,15 +429,22 @@
     remainingSeconds = seconds;
 
     const timerVal = $('otpTimerVal');
-    const resendBtn = $('resendOtpBtn');
+    const resendLabel = $('resendCodeLabel');
+    const resendBtn = $('resendCodeBtn') || $('resendOtpBtn');
 
     if (resendBtn) resendBtn.disabled = true;
 
     function update() {
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
       if (timerVal) {
-        const mins = Math.floor(remainingSeconds / 60);
-        const secs = remainingSeconds % 60;
-        timerVal.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        timerVal.textContent = formatted;
+      }
+      if (resendLabel) {
+        resendLabel.textContent = remainingSeconds > 0
+          ? (language === 'ar' ? `إعادة إرسال الرمز خلال ${formatted}` : `Resend code in ${formatted}`)
+          : (language === 'ar' ? 'إعادة إرسال الرمز' : 'Resend code');
       }
 
       if (remainingSeconds <= 0) {
@@ -440,6 +474,12 @@
     function update() {
       if (timerVal) {
         timerVal.textContent = forgotMagicRemainingSeconds.toString();
+      }
+      if (resendBtn) {
+        const secs = String(Math.max(0, forgotMagicRemainingSeconds)).padStart(2, '0');
+        resendBtn.textContent = forgotMagicRemainingSeconds > 0
+          ? (language === 'ar' ? `إعادة إرسال الرابط (0:${secs})` : `Resend link (0:${secs})`)
+          : (language === 'ar' ? 'إعادة إرسال الرابط' : 'Resend link');
       }
 
       if (forgotMagicRemainingSeconds <= 0) {
@@ -689,7 +729,7 @@
    * Open Mail Client Protocol
    */
   function handleOpenEmailApp() {
-    showToast(language === 'ar' ? 'جاري فتح تطبيق البريد...' : 'Opening email application...');
+    showToast(language === 'ar' ? 'جارٍ فتح تطبيق البريد الإلكتروني...' : 'Opening email application...');
     setTimeout(() => {
       window.location.href = 'mailto:';
     }, 300);
@@ -714,27 +754,45 @@
     document.querySelectorAll('[data-en]').forEach(node => {
       node.textContent = language === 'ar' ? node.dataset.ar : node.dataset.en;
     });
-    // Password input placeholders (ادخل كلمه السر in Arabic, Enter your password in English)
+    // Password input placeholders (formal Arabic vs English)
     document.querySelectorAll('input[type="password"]').forEach(input => {
       if (input.id.toLowerCase().includes('confirm')) {
-        input.placeholder = (language === 'ar' ? 'أعد إدخال كلمة السر' : 'Confirm your password');
+        input.placeholder = (language === 'ar' ? 'أعد إدخال كلمة المرور' : 'Confirm your password');
       } else {
-        input.placeholder = (language === 'ar' ? 'ادخل كلمه السر' : 'Enter your password');
+        input.placeholder = (language === 'ar' ? 'أدخل كلمة المرور' : 'Enter your password');
       }
     });
 
     const nameInput = $('signupNameInput');
     if (nameInput) {
-      nameInput.placeholder = language === 'ar' ? 'مثال: أحمد محمد علي' : 'Your full name';
+      nameInput.placeholder = language === 'ar' ? 'الاسم الكامل' : 'Your full name';
     }
 
     const genderSel = $('signupGenderSelect');
     if (genderSel && genderSel.options && genderSel.options.length >= 3) {
       const curVal = genderSel.value;
-      genderSel.options[0].text = language === 'ar' ? 'اختر النوع' : 'Select gender';
+      genderSel.options[0].text = language === 'ar' ? 'اختر الجنس' : 'Select gender';
       genderSel.options[1].text = language === 'ar' ? 'ذكر' : 'Male';
       genderSel.options[2].text = language === 'ar' ? 'أنثى' : 'Female';
       genderSel.value = curVal;
+    }
+
+    const resendLabel = $('resendCodeLabel');
+    if (resendLabel) {
+      const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+      const secs = Math.max(0, remainingSeconds) % 60;
+      const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      resendLabel.textContent = otpCountdownTimer
+        ? (language === 'ar' ? `إعادة إرسال الرمز خلال ${formatted}` : `Resend code in ${formatted}`)
+        : (language === 'ar' ? 'إعادة إرسال الرمز' : 'Resend code');
+    }
+
+    const forgotResendBtn = $('forgotResendMagicBtn');
+    if (forgotResendBtn) {
+      const secs = String(Math.max(0, forgotMagicRemainingSeconds)).padStart(2, '0');
+      forgotResendBtn.textContent = forgotMagicCountdownTimer
+        ? (language === 'ar' ? `إعادة إرسال الرابط (0:${secs})` : `Resend link (0:${secs})`)
+        : (language === 'ar' ? 'إعادة إرسال الرابط' : 'Resend link');
     }
   }
 
